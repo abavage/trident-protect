@@ -6,7 +6,7 @@ Installs the [kube-state-metrics agent](https://github.com/kubernetes/kube-state
 
 Local testing
 ```
-helm template . --version 5.21.0
+helm template . --version 9.0.0
 ```
 
 
