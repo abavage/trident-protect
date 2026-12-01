@@ -739,17 +739,6 @@ customResourceState:
                     snapshot_id: [snapshotID]
                     repository_path: [repositoryPath]
 
-           # - name: backup_volume_bytes_total
-           #   help: "Total bytes expected to be copied to the AppVault for each volume in a Trident Protect Backup."
-           #   each:
-           #     type: Gauge
-           #     gauge:
-           #       path: [status, progress, volumeBackups]
-           #       valueFrom: [progress, bytesTotal]
-           #       labelsFromPath:
-           #         pvc_uid: [pvcUid]
-           #         snapshot_id: [snapshotID]
-           #         repository_path: [repositoryPath]
 
         #
         # Snapshot
