@@ -709,7 +709,6 @@ customResourceState:
                 info:
                   labelsFromPath:
                     state: ["status", "state"]
-                    error: ["status", "error"]
                     appvault: ["spec", "appVaultRef"]
                     application: ["spec", "applicationRef"]
                     data_mover: ["spec", "dataMover"]
@@ -750,7 +749,6 @@ customResourceState:
             snapshot_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-            creation_time: [metadata, creationTimestamp]
           metricNamePrefix: trident_protect
           metrics:
             - name: snapshot
@@ -760,10 +758,22 @@ customResourceState:
                 info:
                   labelsFromPath:
                     state: ["status", "state"]
-                    error: ["status", "error"]
                     application: ["spec", "applicationRef"]
                     appvault: ["spec", "appVaultRef"]
                     reclaim_policy: ["spec", "reclaimPolicy"]
+            - name: snapshot_created_timestamp_seconds
+              help: "Unix timestamp when the Snapshot CR was created"
+              each:
+                type: Gauge
+                gauge:
+                  path: [metadata, creationTimestamp]
+            - name: snapshot_completion_timestamp_seconds
+              help: "Unix timestamp when the snapshot operation completed"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, completionTimestamp]
+
 
         #
         # Schedule
@@ -776,6 +786,7 @@ customResourceState:
             schedule_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
+            application_name: [spec, applicationRef]
           metricNamePrefix: trident_protect
           metrics:
             - name: schedule
@@ -784,52 +795,117 @@ customResourceState:
                 type: Info
                 info:
                   labelsFromPath:
-                    application: ["spec", "applicationRef"]
                     appvault: ["spec", "appVaultRef"]
                     granularity: ["spec", "granularity"]
-                    enabled: ["spec", "enabled"]
                     data_mover: ["spec", "dataMover"]
-                    backup_retention: ["spec", "backupRetention"]
-                    snapshot_retention: ["spec", "snapshotRetention"]
+            - name: schedule_enabled
+              help: "Whether the schedule is enabled: 1 enabled, 0 disabled"
+              each:
+                type: Gauge
+                gauge:
+                  path: [spec, enabled]
+            - name: schedule_backup_retention
+              help: "Configured number of backups to retain"
+              each:
+                type: Gauge
+                gauge:
+                  path: [spec, backupRetention]
+            - name: schedule_snapshot_retention
+              help: "Configured number of snapshots to retain"
+              each:
+                type: Gauge
+                gauge:
+                  path: [spec, snapshotRetention]
+
 
         #
         # AppMirrorRelationship
         #
         - groupVersionKind:
             group: protect.trident.netapp.io
-            kind: "AppMirrorRelationship"
-            version: "v1"
+            kind: AppMirrorRelationship
+            version: v1
           labelsFromPath:
             amr_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-            creation_time: [metadata, creationTimestamp]
+            source_application_name: [spec, sourceApplicationName]
           metricNamePrefix: trident_protect
           metrics:
-          - name: appmirrorrelationship
-            help: "Exposes details about the AppMirrorRelationship state"
-            each:
-              type: Info
-              info:
-                labelsFromPath:
-                  desiredState: ["spec", "desiredState"]
-                  destinationAppVaultRef: ["spec", "destinationAppVaultRef"]
-                  sourceAppVaultRef: ["spec", "sourceAppVaultRef"]
-                  sourceApplicationName: ["spec", "sourceApplicationName"]
-                  sourceApplicationUID: ["spec", "sourceApplicationUID"]
-                  state: ["status", "state"]
-                  error: ["status", "error"]
-                  lastTransferStartTimestamp: ["status", "lastTransfer", "startTimestamp"]
-                  lastTransferCompletionTimestamp: ["status", "lastTransfer", "completionTimestamp"]
-                  lastTransferredSnapshotName: ["status", "lastTransferredSnapshot", "name"]
-                  lastTransferredSnapshotCompletionTimestamp: ["status", "lastTransferredSnapshot", "completionTimestamp"]
-                  destinationApplicationRef: ["status", "destinationApplicationRef"]
-                  destinationNamespaces: ["status", "destinationNamespaces"]
-                  promotedSnapshot: ["spec", "promotedSnapshot"]
-                  recurrenceRule: ["spec", "recurrenceRule"]
-                  storageClassName: ["spec", "storageClassName"]
-                  namespaceMapping: ["spec", "namespaceMapping"]
-                  conditions: ["status", "conditions"]
+            - name: appmirrorrelationship
+              help: "AppMirrorRelationship configuration and reported state"
+              each:
+                type: Info
+                info:
+                  labelsFromPath:
+                    desired_state: [spec, desiredState]
+                    state: [status, state]
+                    source_appvault: [spec, sourceAppVaultRef]
+                    destination_appvault: [spec, destinationAppVaultRef]
+                    source_application_uid: [spec, sourceApplicationUID]
+                    destination_application_name: [status, destinationApplicationRef]
+                    promoted_snapshot: [spec, promotedSnapshot]
+                    recurrence_rule: [spec, recurrenceRule]
+                    storage_class_name: [spec, storageClassName]
+ 
+            - name: appmirrorrelationship_created_timestamp_seconds
+              help: "Unix timestamp when the relationship CR was created"
+              each:
+                type: Gauge
+                gauge:
+                  path: [metadata, creationTimestamp]
+       
+            - name: appmirrorrelationship_last_transfer_start_timestamp_seconds
+              help: "Start timestamp of the last transfer"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, lastTransfer, startTimestamp]
+
+            - name: appmirrorrelationship_last_transfer_completion_timestamp_seconds
+              help: "Completion timestamp of the last transfer"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, lastTransfer, completionTimestamp]
+        
+            - name: appmirrorrelationship_last_transferred_snapshot_timestamp_seconds
+              help: "Snapshot completion timestamp of the last transferred recovery point"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, lastTransferredSnapshot, completionTimestamp]
+        
+            - name: appmirrorrelationship_condition
+              help: "Reported relationship condition status"
+              each:
+                type: StateSet
+                stateSet:
+                  path: [status, conditions]
+                  labelsFromPath:
+                    condition: [type]
+                  labelName: status
+                  valueFrom: [status]
+                  list: ["True", "False", "Unknown"]
+        
+            - name: appmirrorrelationship_namespace_mapping_info
+              help: "Configured source-to-destination namespace mapping"
+              each:
+                type: Info
+                info:
+                  path: [spec, namespaceMapping]
+                  labelsFromPath:
+                    source_namespace: [source]
+                    destination_namespace: [destination]
+        
+            - name: appmirrorrelationship_destination_namespace_info
+              help: "Destination namespace reported by the relationship"
+              each:
+                type: Info
+                info:
+                  path: [status, destinationNamespaces]
+                  labelsFromPath:
+                    destination_namespace: []
 
           #metrics:
           #  - name: appmirrorrelationship
@@ -857,11 +933,6 @@ customResourceState:
             appvault_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-          metricsFromPath:
-            state: [status, state]
-            error: [status, error]
-            message: [status, message]
-            metricNamePrefix: trident_protect
           metrics:
             - name: appvault
               help: "AppVault provider and status"
@@ -871,32 +942,46 @@ customResourceState:
                   labelsFromPath:
                     provider_type: ["spec", "providerType"]
                     state: [status, state]
-                    error: [status, error]
-                    message: [status, message]
 
         #
         # ShutdownSnapshot
         #
         - groupVersionKind:
             group: protect.trident.netapp.io
-            kind: "ShutdownSnapshot"
-            version: "v1"
+            kind: ShutdownSnapshot
+            version: v1
           labelsFromPath:
             shutdownsnapshot_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-            creation_time: [metadata, creationTimestamp]
+            application_name: [spec, applicationRef]
           metricNamePrefix: trident_protect
           metrics:
             - name: shutdownsnapshot
-              help: "ShutdownSnapshot state and details"
+              help: "ShutdownSnapshot reported state and configured AppVault"
               each:
                 type: Info
                 info:
                   labelsFromPath:
-                    application: ["spec", "applicationRef"]
-                    appvault: ["spec", "appVaultRef"]
-                    app_archive_path: ["status", "appArchivePath"]
+                    state: [status, state]
+                    appvault: [spec, appVaultRef]
+        
+            - name: shutdownsnapshot_created_timestamp_seconds
+              help: "Unix timestamp when the ShutdownSnapshot CR was created"
+              each:
+                type: Gauge
+                gauge:
+                  path: [metadata, creationTimestamp]
+        
+            - name: shutdownsnapshot_completion_timestamp_seconds
+              help: "Unix timestamp when the shutdown snapshot operation completed"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, completionTimestamp]
+
+
+
 
         #
         # BackupInplaceRestore
@@ -927,73 +1012,122 @@ customResourceState:
         #
         - groupVersionKind:
             group: protect.trident.netapp.io
-            kind: "BackupRestore"
-            version: "v1"
+            kind: BackupInplaceRestore
+            version: v1
           labelsFromPath:
-            backuprestore_name: [metadata, name]
+            backupinplacerestore_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-            creation_time: [metadata, creationTimestamp]
           metricNamePrefix: trident_protect
           metrics:
-            - name: backuprestore
-              help: "BackupRestore state and details"
+            - name: backupinplacerestore_info
+              help: "BackupInplaceRestore reported state and source backup"
               each:
                 type: Info
                 info:
                   labelsFromPath:
-                    application: ["spec", "applicationRef"]
-                    appvault: ["spec", "appVaultRef"]
-                    app_archive_path: ["status", "appArchivePath"]
+                    state: [status, state]
+                    appvault: [spec, appVaultRef]
+                    source_backup_name: [status, sourceBackup, name]
+                    source_backup_namespace: [status, sourceBackup, namespace]
+        
+            - name: backupinplacerestore_created_timestamp_seconds
+              help: "Unix timestamp when the restore CR was created"
+              each:
+                type: Gauge
+                gauge:
+                  path: [metadata, creationTimestamp]
+        
+            - name: backupinplacerestore_completion_timestamp_seconds
+              help: "Unix timestamp when the restore operation completed"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, completionTimestamp]
+
+
+
+
+
 
         #
         # SnapshotInplaceRestore
         #
         - groupVersionKind:
             group: protect.trident.netapp.io
-            kind: "SnapshotInplaceRestore"
-            version: "v1"
+            kind: SnapshotInplaceRestore
+            version: v1
           labelsFromPath:
             snapshotinplacerestore_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-            creation_time: [metadata, creationTimestamp]
           metricNamePrefix: trident_protect
           metrics:
             - name: snapshotinplacerestore
-              help: "SnapshotInplaceRestore state and details"
+              help: "SnapshotInplaceRestore reported state and source snapshot"
               each:
                 type: Info
                 info:
                   labelsFromPath:
-                    application: ["spec", "applicationRef"]
-                    appvault: ["spec", "appVaultRef"]
-                    app_archive_path: ["status", "appArchivePath"]
+                    state: [status, state]
+                    appvault: [spec, appVaultRef]
+                    source_snapshot_name: [status, sourceSnapshot, name]
+                    source_snapshot_namespace: [status, sourceSnapshot, namespace]
+        
+            - name: snapshotinplacerestore_created_timestamp_seconds
+              help: "Unix timestamp when the restore CR was created"
+              each:
+                type: Gauge
+                gauge:
+                  path: [metadata, creationTimestamp]
+        
+            - name: snapshotinplacerestore_completion_timestamp_seconds
+              help: "Unix timestamp when the restore operation completed"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, completionTimestamp]
+
+
 
         #
         # SnapshotRestore
         #
         - groupVersionKind:
             group: protect.trident.netapp.io
-            kind: "SnapshotRestore"
-            version: "v1"
+            kind: SnapshotRestore
+            version: v1
           labelsFromPath:
             snapshotrestore_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-            creation_time: [metadata, creationTimestamp]
           metricNamePrefix: trident_protect
           metrics:
-            - name: snapshotrestore
-              help: "SnapshotRestore state and details"
+            - name: snapshotrestore_info
+              help: "SnapshotRestore reported state, destination application and source snapshot"
               each:
                 type: Info
                 info:
                   labelsFromPath:
-                    application: ["spec", "applicationRef"]
-                    appvault: ["spec", "appVaultRef"]
-                    app_archive_path: ["status", "appArchivePath"]
-
+                    state: [status, state]
+                    destination_application_name: [status, applicationRef]
+                    appvault: [spec, appVaultRef]
+                    source_snapshot_name: [status, sourceSnapshot, name]
+                    source_snapshot_namespace: [status, sourceSnapshot, namespace]
+        
+            - name: snapshotrestore_created_timestamp_seconds
+              help: "Unix timestamp when the restore CR was created"
+              each:
+                type: Gauge
+                gauge:
+                  path: [metadata, creationTimestamp]
+        
+            - name: snapshotrestore_completion_timestamp_seconds
+              help: "Unix timestamp when the restore operation completed"
+              each:
+                type: Gauge
+                gauge:
+                  path: [status, completionTimestamp]
         #
         # ExecHook
         #
