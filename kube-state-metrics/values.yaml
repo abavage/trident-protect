@@ -933,6 +933,7 @@ customResourceState:
             appvault_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
+          metricNamePrefix: trident_protect
           metrics:
             - name: appvault
               help: "AppVault provider and status"
