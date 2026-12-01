@@ -6,11 +6,11 @@ metadata:
 spec:
   includedNamespaces:
   - namespace: app-prod
-  resourceFilter: {}
-  #resourceFilter:
-  #  resourceMatchers:
-  #  - kind: Secret
-  #    version: v1
-  #    name:
-  #    - exclude-this-secret
-  #  resourceSelectionCriteria: Exclude
+  #resourceFilter: {}
+  resourceFilter:
+    resourceMatchers:
+    - kind: PersistentVolumeClaim
+      version: v1
+      names:
+      - nfs
+    resourceSelectionCriteria: Include

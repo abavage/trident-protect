@@ -803,21 +803,48 @@ customResourceState:
             amr_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
+            creation_time: [metadata, creationTimestamp]
           metricNamePrefix: trident_protect
           metrics:
-            - name: appmirrorrelationship
-              help: "AMR state, desired state, and replication details"
-              each:
-                type: Info
-                info:
-                  labelsFromPath:
-                    state: ["status", "state"]
-                    error: ["status", "error"]
-                    desired_state: ["spec", "desiredState"]
-                    source_app: ["spec", "sourceApplicationName"]
-                    source_appvault: ["spec", "sourceAppVaultRef"]
-                    destination_appvault: ["spec", "destinationAppVaultRef"]
-                    destination_app: ["status", "destinationApplicationRef"]
+          - name: appmirrorrelationship
+            help: "Exposes details about the AppMirrorRelationship state"
+            each:
+              type: Info
+              info:
+                labelsFromPath:
+                  desiredState: ["spec", "desiredState"]
+                  destinationAppVaultRef: ["spec", "destinationAppVaultRef"]
+                  sourceAppVaultRef: ["spec", "sourceAppVaultRef"]
+                  sourceApplicationName: ["spec", "sourceApplicationName"]
+                  sourceApplicationUID: ["spec", "sourceApplicationUID"]
+                  state: ["status", "state"]
+                  error: ["status", "error"]
+                  lastTransferStartTimestamp: ["status", "lastTransfer", "startTimestamp"]
+                  lastTransferCompletionTimestamp: ["status", "lastTransfer", "completionTimestamp"]
+                  lastTransferredSnapshotName: ["status", "lastTransferredSnapshot", "name"]
+                  lastTransferredSnapshotCompletionTimestamp: ["status", "lastTransferredSnapshot", "completionTimestamp"]
+                  destinationApplicationRef: ["status", "destinationApplicationRef"]
+                  destinationNamespaces: ["status", "destinationNamespaces"]
+                  promotedSnapshot: ["spec", "promotedSnapshot"]
+                  recurrenceRule: ["spec", "recurrenceRule"]
+                  storageClassName: ["spec", "storageClassName"]
+                  namespaceMapping: ["spec", "namespaceMapping"]
+                  conditions: ["status", "conditions"]
+
+          #metrics:
+          #  - name: appmirrorrelationship
+          #    help: "AMR state, desired state, and replication details"
+          #    each:
+          #      type: Info
+          #      info:
+          #        labelsFromPath:
+          #          state: ["status", "state"]
+          #          error: ["status", "error"]
+          #          desired_state: ["spec", "desiredState"]
+          #          source_app: ["spec", "sourceApplicationName"]
+          #          source_appvault: ["spec", "sourceAppVaultRef"]
+          #          destination_appvault: ["spec", "destinationAppVaultRef"]
+          #          destination_app: ["status", "destinationApplicationRef"]
 
         #
         # AppVault
@@ -830,7 +857,11 @@ customResourceState:
             appvault_name: [metadata, name]
             namespace: [metadata, namespace]
             uid: [metadata, uid]
-          metricNamePrefix: trident_protect
+          metricsFromPath:
+            state: [status, state]
+            error: [status, error]
+            message: [status, message]
+            metricNamePrefix: trident_protect
           metrics:
             - name: appvault
               help: "AppVault provider and status"
@@ -839,6 +870,9 @@ customResourceState:
                 info:
                   labelsFromPath:
                     provider_type: ["spec", "providerType"]
+                    state: [status, state]
+                    error: [status, error]
+                    message: [status, message]
 
         #
         # ShutdownSnapshot
