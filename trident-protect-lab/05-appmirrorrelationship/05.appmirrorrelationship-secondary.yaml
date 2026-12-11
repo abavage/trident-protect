@@ -1,0 +1,22 @@
+apiVersion: protect.trident.netapp.io/v1
+kind: AppMirrorRelationship
+metadata:
+  name: ${YOUR_PROJECT}
+  namespace: ${YOUR_PROJECT}
+spec:
+  desiredState: Established
+  destinationAppVaultRef: ${APP_VAULT_NAME}
+  namespaceMapping:
+  - destination: ${YOUR_PROJECT}
+    source: ${YOUR_PROJECT}
+  recurrenceRule: |-
+    DTSTART:20261001T000000Z
+    RRULE:FREQ=MINUTELY;INTERVAL=5
+  sourceAppVaultRef: ${APP_VAULT_NAME}
+  sourceApplicationName: ${APPLICATION_NAME}
+  sourceApplicationUID: ${APPLICATION_UID}
+  storageClassMapping:
+    - source: storage-class-iscsi
+      destination: storage-class-iscsi
+    - source: storage-class-nfs
+      destination: storage-class-nfs
