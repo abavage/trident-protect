@@ -34,7 +34,7 @@ kind: Schedule
 metadata:
   name: snap-sched1
 spec:
-  appVaultRef: ${$APP_VAULT_NAME}
+  appVaultRef: ${APP_VAULT_NAME}
   applicationRef: ${APPLICATION_NAME}
   backupRetention: "5"
   enabled: true
@@ -55,7 +55,7 @@ kind: Schedule
 metadata:
   name: snap-sched1
 spec:
-  appVaultRef: ${$APP_VAULT_NAME}
+  appVaultRef: ${APP_VAULT_NAME}
   applicationRef: ${APPLICATION_NAME}
   backupRetention: "5"
   enabled: false
@@ -96,11 +96,10 @@ backup.protect.trident.netapp.io/custom-cf177-20261207071500   andrew  Retain   
 ```
 
 ## Review the application
-The application will now report PROTECTION STATE as Partial.
-It display as protected till the `appmirrorrelationship` has been set on the Secondary Cluster.
+The application will now report "PROTECTION STATE" as Protected.
 ```
 $ YOUR_PROJECT=andrew
 $ oc get application ${YOUR_PROJECT}
 NAME         PROTECTION STATE   AGE
-andrew       Partial            19m
+andrew       Protected          19m
 ```

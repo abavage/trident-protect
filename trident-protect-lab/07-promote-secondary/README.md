@@ -7,7 +7,7 @@ When the ShutdownSnapshot is executed the metadata is pushed to appVault on a se
 ```
 $ YOUR_PROJECT=andrew
 $ oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT
-$ SNAP_PATH=$(oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT -o jsonpath='{.status.appArchivePath}' | awk -F/ '{print $3}'
+$ SNAP_PATH=$(oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT -o jsonpath='{.status.appArchivePath}' | awk -F/ '{print $3}')
 $ echo $SNAP_PATH
 ```
 
@@ -17,7 +17,7 @@ Patch the `amr` on the Secondary cluster and seed it with the data generated fro
 ```
 $ YOUR_PROJECT=andrew
 $ AMR=$(oc get amr "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}' -n ${YOUR_PROJECT})
-$ oc patch amr ${AMR} -n -n ${YOUR_PROJECT} --type=merge -p '{"spec":{"desiredState":"Promoted","promotedSnapshot":"${SNAP_PATH}"}}'
+$ oc patch amr ${AMR} -n ${YOUR_PROJECT} --type=merge -p '{"spec":{"desiredState":"Promoted","promotedSnapshot":"${SNAP_PATH}"}}'
 ```
 
 ## Review the `amr` status

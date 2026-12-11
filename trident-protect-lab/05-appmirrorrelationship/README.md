@@ -25,7 +25,7 @@ Get the application UID - Primary Cluster
 ```
 $ YOUR_PROJECT=andrew
 $ APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
-APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.spec.sourceApplicationUID}')
+APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
 
 $ echo $APPLICATION_NAME
 $ echo $APPLICATION_UID

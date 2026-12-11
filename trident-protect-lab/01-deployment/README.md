@@ -5,7 +5,7 @@ Create a basic deployment with svc, route, and pvc's. Plus add junk data into th
 Change to assigned project and apply the file.
 ```
 $ YOUR_PROJECT=andrew
-$ oc project $ YOUR_PROJECT
+$ oc project $YOUR_PROJECT
 $ oc apply -f 01.deploy.svc.route.pvc.yaml
 ```
 
@@ -41,7 +41,7 @@ sh-4.4$ du -sh file1 file2
 
 sh-4.4$ cd /nfs
 sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file3
-sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file3
+sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file4
 sh-4.4$ du -sh file3 file4
 100M	file3
 100M	file4
