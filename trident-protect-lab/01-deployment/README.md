@@ -1,53 +1,86 @@
-## Deployment Creation and data generation
+# Deploy the application and generate test data
 
-Create a basic deployment with svc, route, and pvc's. Plus add junk data into the each pvc.
+In this exercise, you will deploy a sample HTTP application on the **primary cluster** and create test data on two persistent volumes.
 
-Change to assigned project and apply the file.
+The manifest creates:
+
+- An `httpd` Deployment.
+- A Service and an HTTPS Route.
+- A 1 GiB PersistentVolumeClaim (PVC) named `iscsi`, mounted at `/iscsi`.
+- A 2 GiB PVC named `nfs`, mounted at `/nfs`.
+
+The lab storage classes must be configured to provide iSCSI and NFS storage respectively.
+
+## Before you begin
+
+- Connect to the primary OpenShift cluster.
+- Confirm that your assigned project exists.
+- Confirm that the `storage-class-iscsi` and `storage-class-nfs` storage classes are available.
+- Run the following commands from the `01-deployment` directory.
+
+## Deploy the application
+
+Replace `andrew` with your assigned project name.
+
+```bash
+YOUR_PROJECT=andrew
+oc project "$YOUR_PROJECT"
+oc apply -f 01.deploy.svc.route.pvc.yaml
 ```
-$ YOUR_PROJECT=andrew
-$ oc project $YOUR_PROJECT
-$ oc apply -f 01.deploy.svc.route.pvc.yaml
+
+Wait for the Deployment to become available:
+
+```bash
+oc rollout status deployment/httpd --timeout=300s
+```
+
+Review the application resources:
+
+```bash
+oc get pods,pvc,route,svc
 ```
 
 
-Check that deployment has started.
-```
-$ oc get pods,pvc,route,svc
-NAME                         READY   STATUS    RESTARTS   AGE
-pod/httpd-7c6c5cbdb4-thzcv   1/1     Running   0          7m34s
+## Generate test data
 
-NAME                          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/iscsi   Bound    pvc-010acef3-aa44-4fb4-9383-286093810e73   1Gi        RWO            storage-class-iscsi       <unset>                 7m33s
-persistentvolumeclaim/nfs     Bound    pvc-0d01fbd8-4372-4ee3-a8f2-b66ab02a1492   2Gi        RWO            storage-class-nfs        <unset>                 7m33s
+Find the application pod:
 
-NAME                             HOST/PORT                                              PATH   SERVICES   PORT        TERMINATION     WILDCARD
-route.route.openshift.io/httpd   httpd-andrew.apps.rosa.one.b0ur.p3.openshiftapps.com          httpd      8080-8080   edge/Redirect   None
-
-NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
-service/httpd   ClusterIP   172.30.13.23   <none>        8080/TCP   7m34s
-
+```bash
+oc get pods -l app=httpd
 ```
 
-Generate junk data on each pvc /iscsi & /nfs
+Replace `<pod-name>` with the name shown, then open a shell:
+
+```bash
+oc rsh <pod-name>
 ```
-$ oc rsh <pod>
-sh-4.4$ cd /iscsi
-sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file1
-sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file2
-sh-4.4$ du -sh file1 file2
-100M	file1
-100M	file2
 
+### Write data to the iSCSI volume
 
-sh-4.4$ cd /nfs
-sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file3
-sh-4.4$ dd if=/dev/urandom bs=1024k count=100 of=file4
-sh-4.4$ du -sh file3 file4
-100M	file3
-100M	file4
+Create two files containing 100 MiB of random data each:
 
-sh-4.4$ df -h /nfs /iscsi
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/nvme4n1    2.0G  201M  1.7G  11% /nfs
-/dev/nvme5n1    974M  201M  758M  21% /iscsi
+```bash
+cd /iscsi
+dd if=/dev/urandom of=file1 bs=1M count=100
+dd if=/dev/urandom of=file2 bs=1M count=100
+du -sh file1 file2
 ```
+
+
+### Write data to the NFS volume
+
+Create another two files containing 100 MiB of random data each:
+
+```bash
+cd /nfs
+dd if=/dev/urandom of=file3 bs=1M count=100
+dd if=/dev/urandom of=file4 bs=1M count=100
+du -sh file3 file4
+```
+
+
+## Expected outcome
+
+The application is running on the primary cluster, both PVCs are bound, and each persistent volume contains two test files.
+
+The application is ready to be registered with Trident Protect in a later exercise.
