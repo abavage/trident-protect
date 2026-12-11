@@ -14,15 +14,15 @@ spec:
       bucketName: ""
       projectID: ""
     s3:
-      bucketName: bucket-krkjj-2
+      bucketName: bucket-h4jzk-2
       endpoint: s3.us-east-1.amazonaws.com
   providerCredentials:
     accessKeyID:
       valueFromSecret:
         key: accessKeyID
-        name: aws-s3-keys
+        name: ab-aws-s3-keys
     secretAccessKey:
       valueFromSecret:
         key: secretAccessKey
-        name: aws-s3-keys
+        name: ab-aws-s3-keys
   providerType: AWS

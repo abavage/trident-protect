@@ -1,0 +1,14 @@
+apiVersion: protect.trident.netapp.io/v1
+kind: Schedule
+metadata:
+  name: snap-sched1
+spec:
+  appVaultRef: ${$APP_VAULT_NAME}
+  applicationRef: ${APPLICATION_NAME}
+  backupRetention: "5"
+  enabled: true
+  granularity: Custom
+  recurrenceRule: |-
+    DTSTART:20261001T000000Z
+    RRULE:FREQ=MINUTELY;INTERVAL=5
+  snapshotRetention: "5"

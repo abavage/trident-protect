@@ -2,7 +2,7 @@
 apiVersion: protect.trident.netapp.io/v1
 kind: AppMirrorRelationship
 metadata:
-  name: app-prod-amr
+  name: app-prod
   namespace: app-prod
 spec:
   desiredState: Established
@@ -16,7 +16,7 @@ spec:
     RRULE:FREQ=MINUTELY;INTERVAL=5
   sourceAppVaultRef: lab-vault
   sourceApplicationName: one
-  sourceApplicationUID: 9b67c896-e72f-414c-a975-d85aee0c67a2
+  sourceApplicationUID: da60d846-16c3-482d-bd4c-0e786b3c796e
   #storageClassName: storage-class-iscsi
   storageClassMapping:
     - source: storage-class-iscsi

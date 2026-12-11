@@ -1,0 +1,13 @@
+apiVersion: protect.trident.netapp.io/v1
+kind: Backup
+metadata:
+  name: backup01
+  namespace: app-prod
+spec:
+  appVaultRef: lab-vault
+  applicationRef: one
+  cleanupSnapshot: true
+  dataMover: Kopia
+  reclaimPolicy: Retain
+  replicateSnapshot: false
+  replicateSnapshotReclaimPolicy: Retain
