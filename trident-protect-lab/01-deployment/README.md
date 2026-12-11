@@ -4,14 +4,15 @@ Create a basic deployment with svc, route, and pvc's. Plus add junk data into th
 
 Change to assigned project and apply the file.
 ```
-oc project <project>
-oc apply -f 01.deploy.svc.route.pvc.yaml
+$ YOUR_PROJECT=andrew
+$ oc project $ YOUR_PROJECT
+$ oc apply -f 01.deploy.svc.route.pvc.yaml
 ```
 
 
 Check that deployment has started.
 ```
-oc get pods,pvc,route,svc
+$ oc get pods,pvc,route,svc
 NAME                         READY   STATUS    RESTARTS   AGE
 pod/httpd-7c6c5cbdb4-thzcv   1/1     Running   0          7m34s
 
