@@ -1,0 +1,8 @@
+apiVersion: protect.trident.netapp.io/v1
+kind: ShutdownSnapshot
+metadata:
+  name: cutover-shutdown-snap
+  namespace: ${YOUR_PROJECT}
+spec:
+  appVaultRef: ${APP_VAULT_NAME}
+  applicationRef: ${APPLICATION_NAME}
