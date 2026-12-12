@@ -83,3 +83,9 @@ andrew   Established     Establishing           51s
 andrew   Established     Established            61s
 ```
 
+## Cluster and Replication Status
+At this point the all the work loads are running on the Secondary cluster and the replication is flowing Secondary -> Primary disk arrays.
+
+## Cut Back to Primary
+To cut back to the Primary Cluster run all the steps from  [06-cutover-to-secondary](../06-cutover-to-secondary/README.md), [07-promote-secondary](../07-promote-secondary/README.md), and [08-resync-data](../08-resync-data/README.md). All steps are run in an inverse fashion.
+
