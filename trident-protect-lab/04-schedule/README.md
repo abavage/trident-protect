@@ -103,3 +103,70 @@ $ oc get application ${YOUR_PROJECT}
 NAME         PROTECTION STATE   AGE
 andrew       Protected          19m
 ```
+
+
+### Review the s3 bucket
+```
+$ aws s3 ls s3://<bucket-name>/ --recursive --human-readable --summarize
+...
+...
+2026-12-12 16:25:16    4.4 KiB andrew_131bd8eb-861a-4b86-80a1-de67aaef80f5/snapshots/20261212062500_custom-249a0-20261212062500_21578fb9-5e9c-4b9b-ad20-13d8dc7d2836/volume_snapshots.json
+2026-12-12 16:17:53   39 Bytes appVault.json
+2026-12-12 16:17:53  191 Bytes metadata-key.json
+
+Total Objects: 76
+   Total Size: 400.3 MiB
+```
+
+
+## Review snapshot directory in the pod
+When a schedule is created and snapshots have been created the source snapshots and contents can be viewed on the nfs volumes in the pod.
+
+This feature is only avilable on nfs volumes. This is not possible with iscsi or other block volumes.
+
+```
+$ oc rsh httpd-69dbcd4db5-lnmkb ls -al /nfs/.snapshot/
+Defaulted container "httpd" out of: httpd, update (init)
+total 32
+drwxrwxrwx. 8 root root 4096 Dec 12 06:45 .
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 ..
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-bd92e625-2841-440a-8422-0a83b51975d9
+```
+
+The data in the snapshots can be viewed AND copied out to the same or different directory in the pod or `oc cp` to the local system.
+```
+$ oc rsh httpd-69dbcd4db5-lnmkb ls -al /nfs/.snapshot/
+sh-4.4$ ls /nfs/
+file3 file4
+
+sh-4.4$ ls -al /nfs/.snapshot
+total 32
+drwxrwxrwx. 8 root root 4096 Dec 12 06:55 .
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 ..
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-bd92e625-2841-440a-8422-0a83b51975d9
+
+sh-4.4$ ls -al /nfs/.snapshot/snapshot-bd92e625-2841-440a-8422-0a83b51975d9
+total 205624
+drwxrwxrwx. 2 root       root      4096 Dec 12 06:05 .
+drwxrwxrwx. 8 root       root      4096 Dec 12 06:55 ..
+-rw-r--r--. 1 1000900000 root 104857600 Dec 12 06:05 file3
+-rw-r--r--. 1 1000900000 root 104857600 Dec 12 06:05 file4
+
+sh-4.4$ cp /nfs/.snapshot/snapshot-bd92e625-2841-440a-8422-0a83b51975d9/file4 /tmp/
+sh-4.4$ ls -al /tmp/file4
+-rw-r--r--. 1 1000900000 root 104857600 Dec 12 06:58 /tmp/file4
+
+```
+
+
+Note: The `.snapshot` directory in the root of the nfs needs to be explicity addressed.
+
+This will work as advertised
+```bash
+ls -la /nfs/.snapshot/
+```
+
+This will fail and the .snapshot won't be displayed.
+```bash
+ls -la /nfs/
+```

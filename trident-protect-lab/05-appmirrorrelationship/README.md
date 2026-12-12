@@ -10,7 +10,7 @@ Several items of information are required to populate the `amr`
 Get the appVault name - Primary Cluster
 ```
 $ YOUR_PROJECT=andrew
-APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
+$ APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
 $ echo $APP_VAULT_NAME
 ```
 
@@ -25,7 +25,7 @@ Get the application UID - Primary Cluster
 ```
 $ YOUR_PROJECT=andrew
 $ APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
-APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
+$ APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
 
 $ echo $APPLICATION_NAME
 $ echo $APPLICATION_UID
@@ -72,7 +72,7 @@ EOF
 The `amr` will transition though the Establishing and Established as the data is transfered between the Primary -> Secondary disk arrays.
 
 ```
-$ oc get amr andrew -n andrew -w
+$ oc get amr ${YOUR_PROJECT} -n ${YOUR_PROJECT} -w
 NAME         DESIREDSTATE   STATE          ERROR   AGE
 andrew       Established                           2s
 andrew       Established    Establishing           5s
@@ -90,4 +90,35 @@ $ YOUR_PROJECT=andrew
 $ oc get application ${YOUR_PROJECT}
 NAME         PROTECTION STATE        AGE
 andrew       Protected               10m
+```
+
+## Review snapshot directory 
+When snapmirror via the `amr` the source snapmirror snapshot can be viewed on the nfs volumes in the pod in the same manner as standard snapshots.
+
+
+```
+$ oc rsh httpd-69dbcd4db5-lnmkb ls -al /nfs/.snapshot/
+Defaulted container "httpd" out of: httpd, update (init)
+total 32
+drwxrwxrwx. 8 root root 4096 Dec 12 06:45 .
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 ..
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapmirror.f35e6fbe-f5e8-11f1-8379-5159b715dc39_2160569088.2026-12-12_064041
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-1e915b94-5944-448f-945e-320265783f1e
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-5651901f-90ca-427a-80f7-0f4a668a0b51
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-57fe737a-74c9-4951-b15c-604160f868c8
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-7b0ceae7-5353-413b-8dca-78fa62b6a756
+drwxrwxrwx. 2 root root 4096 Dec 12 06:05 snapshot-bd92e625-2841-440a-8422-0a83b51975d9
+```
+
+
+Note: The `.snapshot` directory in the root of the nfs needs to be explicity addressed.
+
+This will work as advertised
+```bash
+ls -la /nfs/.snapshot/
+```
+
+This will fail and the .snapshot directory won't be displayed.
+```bash
+ls -la /nfs/
 ```

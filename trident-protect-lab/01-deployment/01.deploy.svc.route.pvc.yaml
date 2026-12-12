@@ -40,7 +40,7 @@ spec:
       initContainers:
       - args:
         - |
-          echo "today: RED GREEN BLUE" > /data/index.html
+          echo "today: RED GREEN BLUE $(TZ=Australia/Brisbane date +"%Y-%m-%d-%H%M%S")" > /data/index.html
         command:
         - /bin/bash
         - -c

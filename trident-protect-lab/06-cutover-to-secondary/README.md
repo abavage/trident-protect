@@ -10,7 +10,7 @@ The `ShutdownSnapshot` will perform the following tasks:
 The `ShutdownSnapshot` will `NOT` perform the following tasks:
 * Disabling any `schedules` associated with the `application`.
 
-## Disable Schedules associted with the application
+## Disable Schedules associted with the application - Primary Cluster
 ```
 $ oc get schedule snap-sched1
 $ oc patch schedule snap-sched1 --type=merge -p '{"spec":{"enabled":false}}'
@@ -22,7 +22,7 @@ Several items of information are required to populate the `ShutdownSnapshot`
 Get the appVault name - Primary Cluster
 ```
 $ YOUR_PROJECT=andrew
-APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
+$ APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
 $ echo $APP_VAULT_NAME
 ```
 

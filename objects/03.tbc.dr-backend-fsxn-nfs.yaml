@@ -7,7 +7,7 @@ spec:
   version: 1
   backendName: dr-fsxn-nfs
   storageDriverName: ontap-nas
-  managementLIF: 10.10.0.187
+  managementLIF: 10.10.0.219
   nasType: nfs
   storagePrefix: dr
   defaults:

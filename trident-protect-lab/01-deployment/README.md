@@ -61,8 +61,8 @@ Create two files containing 100 MiB of random data each:
 
 ```bash
 cd /iscsi
-dd if=/dev/urandom of=file1 bs=1M count=100
-dd if=/dev/urandom of=file2 bs=1M count=100
+dd if=/dev/urandom of=file1 bs=1024k count=100
+dd if=/dev/urandom of=file2 bs=11024k count=100
 du -sh file1 file2
 ```
 
@@ -73,8 +73,8 @@ Create another two files containing 100 MiB of random data each:
 
 ```bash
 cd /nfs
-dd if=/dev/urandom of=file3 bs=1M count=100
-dd if=/dev/urandom of=file4 bs=1M count=100
+dd if=/dev/urandom of=file3 bs=1024k count=100
+dd if=/dev/urandom of=file4 bs=1024k count=100
 du -sh file3 file4
 ```
 

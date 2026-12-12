@@ -79,3 +79,10 @@ NAME              STATE       ERROR   MESSAGE   AGE
 andrew-appvault   Available                     45s
 
 ```
+
+### Review the s3 bucket
+```
+$ aws s3 ls s3://<bucket-name>
+2026-12-12 16:17:53         39 appVault.json
+2026-12-12 16:17:53        191 metadata-key.json
+```

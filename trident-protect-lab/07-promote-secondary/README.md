@@ -54,3 +54,51 @@ route.route.openshift.io/httpd   httpd-andrew.apps.rosa.one.b0ur.p3.openshiftapp
 NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
 service/httpd   ClusterIP   172.30.13.23   <none>        8080/TCP   2m
 ```
+
+## Enable Schedules associted with the application - Secondary Cluster
+```
+$ oc get schedule snap-sched1
+$ oc patch schedule snap-sched1 --type=merge -p '{"spec":{"enabled":true}}'
+```
+
+
+## Review the Application status
+The application will report as Partial protected as no snapshots or backups have been created.
+```
+$ oc get application
+NAME     PROTECTION STATE   AGE
+andrew   Partial            55m
+```
+
+
+## Snapshots, Backups, and Applications
+Once the snapshots or backups have been created the application will report as Protected.
+
+```
+oc get snapshot,backup,application
+NAME                                                             APP      RECLAIM POLICY   STATE       ERROR   AGE
+snapshot.protect.trident.netapp.io/custom-c519f-20261212074500   andrew   Delete           Completed           4m14s
+
+NAME                                                           APP      RECLAIM POLICY   STATE       ERROR   AGE
+backup.protect.trident.netapp.io/custom-c519f-20261212074500   andrew   Retain           Completed           4m15s
+
+NAME                                           PROTECTION STATE   AGE
+application.protect.trident.netapp.io/andrew   Protected          73m
+```
+
+
+## Review the data on the PVC
+The data will be will be identical on the PVC's when the workloads were running on the Primary cluster. The shutdownsnapshot has ensured that the absolute latest data was caputured in the snapshot and backup. The delta will be zero.
+
+```
+$ oc rsh httpd-69dbcd4db5-t8wws ls -la /nfs/
+Defaulted container "httpd" out of: httpd, update (init)
+total 205620
+drwxrwxrwx. 2 root       root      4096 Dec 12 06:05 .
+dr-xr-xr-x. 1 root       root        85 Dec 12 07:21 ..
+-rw-r--r--. 1 1000900000 root 104857600 Dec 12 06:05 file3
+-rw-r--r--. 1 1000900000 root 104857600 Dec 12 06:05 file4
+```
+
+## Replication Status
+At this point the application is running on the Secondary cluster. No replication is enabled between the Secondary -> Primary arrays. A Re Sync Process needs to be initiated.
