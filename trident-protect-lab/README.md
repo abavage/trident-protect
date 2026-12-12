@@ -38,6 +38,7 @@ Snapshots provide recovery points on the storage system. Backups store applicati
 5. [Configure application replication](05-appmirrorrelationship/README.md)
 6. [Shut down the primary application for cutover](06-cutover-to-secondary/README.md)
 7. [Promote the application on the secondary cluster](07-promote-secondary/README.md)
+8. [Resyc the data from secondary cluster to primary cluster](08-resync-data/README.md)
 
 ## Before you begin
 
