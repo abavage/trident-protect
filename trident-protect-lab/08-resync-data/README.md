@@ -14,10 +14,6 @@ $ AMR_SECONDARY=$(oc get amr  andrew -o jsonpath='{.metadata.name}' -n ${YOUR_PR
 $ oc delete amr ${AMR_SECONDARY} -n ${YOUR_PROJECT}
 ```
 
-## Snapshots and Backups on Primary Cluster
-Once the AMR has been deleted on the Secondary cluster all the Snapshots on the Primary cluster will be removed due to their Retention Policy (delete). Backups will remain in the appVault as their retention polin is Retain.
-
-
 ## Gather Required information - Secondary Cluster
 
 Get the appVault name - Secondary Cluster
@@ -85,6 +81,11 @@ andrew   Established     Established            61s
 
 ## Cluster and Replication Status
 At this point the all the work loads are running on the Secondary cluster and the replication is flowing Secondary -> Primary disk arrays.
+
+## Snapshots and Backups on Primary Cluster
+Once the AMR has been recreated on the Primary cluster all the Snapshots on the Primary cluster will be removed due to their Retention Policy (delete). Backups will remain in the appVault as their retention policy is Retain.
+
+
 
 ## Cut Back to Primary
 To cut back to the Primary Cluster run all the steps from  [06-cutover-to-secondary](../06-cutover-to-secondary/README.md), [07-promote-secondary](../07-promote-secondary/README.md), and [08-resync-data](../08-resync-data/README.md). All steps are run in an inverse fashion.

@@ -13,7 +13,7 @@ Get the appVault name
 
 ```
 $ YOUR_PROJECT=andrew
-APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
+$ APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
 $ echo $APP_VAULT_NAME
 ```
 

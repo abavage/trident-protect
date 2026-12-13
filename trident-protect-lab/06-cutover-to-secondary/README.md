@@ -7,15 +7,6 @@ The `ShutdownSnapshot` will perform the following tasks:
 * Backups are taken of the PVC's and metadata copied into the appVault
 * ALL namespace objects are removed from the namespace / application.
 
-The `ShutdownSnapshot` will `NOT` perform the following tasks:
-* Disabling any `schedules` associated with the `application`.
-
-## Disable Schedules associted with the application - Primary Cluster
-```
-$ oc get schedule snap-sched1
-$ oc patch schedule snap-sched1 --type=merge -p '{"spec":{"enabled":false}}'
-```
-
 ## Required Information
 Several items of information are required to populate the `ShutdownSnapshot`
 
@@ -73,3 +64,9 @@ persistentvolumeclaim/nfs     Bound    pvc-0d01fbd8-4372-4ee3-a8f2-b66ab02a1492 
 ## ShutdownSnapshot Completed
 At this point the ShutdownSnapshot has been completed.
 The next steps will be to Promote the AMR on the Secondary Cluster to start the workloads.
+
+## Disbale the schedule on the Primary Cluster
+```bash
+$ oc get schedule snap-sched1
+$ oc patch schedule snap-sched1 --type=merge -p '{"spec":{"enabled":false}}'
+```
