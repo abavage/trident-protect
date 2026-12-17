@@ -74,7 +74,7 @@ oc get appvault ${YOUR_PROJECT}-appvault -n trident-protect
 
 ### Expected Status
 ```
-$ oc get appvault -n trident-protect
+oc get appvault -n trident-protect
 NAME              STATE       ERROR   MESSAGE   AGE
 andrew-appvault   Available                     45s
 
