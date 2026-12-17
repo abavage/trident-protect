@@ -9,41 +9,41 @@ The high level steps to resync data from the Secondary Cluster -> Primary Cluste
 ## Delete the exising AMR on the Secondary Cluster
 
 ```
-$ YOUR_PROJECT=andrew
-$ AMR_SECONDARY=$(oc get amr  andrew -o jsonpath='{.metadata.name}' -n ${YOUR_PROJECT})
-$ oc delete amr ${AMR_SECONDARY} -n ${YOUR_PROJECT}
+YOUR_PROJECT=andrew
+AMR_SECONDARY=$(oc get amr  andrew -o jsonpath='{.metadata.name}' -n ${YOUR_PROJECT})
+oc delete amr ${AMR_SECONDARY} -n ${YOUR_PROJECT}
 ```
 
 ## Gather Required information - Secondary Cluster
 
 Get the appVault name - Secondary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
-$ echo $APP_VAULT_NAME
+YOUR_PROJECT=andrew
+APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
+echo $APP_VAULT_NAME
 ```
 
 Get the application name - Secondary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
-$ echo $APPLICATION_NAME
+YOUR_PROJECT=andrew
+APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
+echo $APPLICATION_NAME
 ```
 
 Get the application UID - Secondary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
-$ APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
+YOUR_PROJECT=andrew
+APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
+APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
 
-$ echo $APPLICATION_NAME
-$ echo $APPLICATION_UID
+echo $APPLICATION_NAME
+echo $APPLICATION_UID
 ```
 
 ## Re-Create the AMR - Primary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ oc apply -f - <<EOF
+YOUR_PROJECT=andrew
+oc apply -f - <<EOF
 apiVersion: protect.trident.netapp.io/v1
 kind: AppMirrorRelationship
 metadata:
@@ -73,7 +73,7 @@ EOF
 The `amr` will transition though the Establishing and Established as the data is transfered between the Secondary -> Primary disk arrays.
 
 ```
-$ oc get amr ${YOUR_PROJECT} -n ${YOUR_PROJECT} -w
+oc get amr ${YOUR_PROJECT} -n ${YOUR_PROJECT} -w
 NAME     DESIRED STATE   STATE          ERROR   AGE
 andrew   Established     Establishing           51s
 andrew   Established     Established            61s

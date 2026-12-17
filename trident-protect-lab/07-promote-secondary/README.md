@@ -5,25 +5,25 @@ The main step is to promote the `amr` on the Secondary cluster from `Established
 When the ShutdownSnapshot is executed the metadata is pushed to appVault on a sepcific path within the appVault.
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT
-$ SNAP_PATH=$(oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT -o jsonpath='{.status.appArchivePath}' | awk -F/ '{print $3}')
-$ echo $SNAP_PATH
+YOUR_PROJECT=andrew
+oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT
+SNAP_PATH=$(oc get shutdownsnapshot cutover-shutdown-snap -n $YOUR_PROJECT -o jsonpath='{.status.appArchivePath}' | awk -F/ '{print $3}')
+echo $SNAP_PATH
 ```
 
 ## On the Secondary Cluster Promote the AMR
 Patch the `amr` on the Secondary cluster and seed it with the data generated from the ShutdownSnapshot.
 
 ```
-$ YOUR_PROJECT=andrew
-$ AMR=$(oc get amr "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}' -n ${YOUR_PROJECT})
-$ oc patch amr ${AMR} -n ${YOUR_PROJECT} --type=merge -p '{"spec":{"desiredState":"Promoted","promotedSnapshot":"${SNAP_PATH}"}}'
+YOUR_PROJECT=andrew
+AMR=$(oc get amr "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}' -n ${YOUR_PROJECT})
+oc patch amr ${AMR} -n ${YOUR_PROJECT} --type=merge -p '{"spec":{"desiredState":"Promoted","promotedSnapshot":"${SNAP_PATH}"}}'
 ```
 
 ## Review the `amr` status
 ```
-$ YOUR_PROJECT=andrew
-$ oc get amr andrew -n ${YOUR_PROJECT} -w
+YOUR_PROJECT=andrew
+oc get amr andrew -n ${YOUR_PROJECT} -w
 NAME     DESIREDSTATE   STATE         ERROR    AGE
 andrew   Established    Established            2h
 andrew   Promoted       Established            2h
@@ -39,8 +39,8 @@ Note: The route has been re created EXACTLY as it was on the Primary Cluster. It
 
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc get pods,pvc,route,svc -n ${YOUR_PROJECT}
+YOUR_PROJECT=andrew
+oc get pods,pvc,route,svc -n ${YOUR_PROJECT}
 NAME                         READY   STATUS    RESTARTS   AGE
 pod/httpd-7c6c5cbdb4-thzcv   1/1     Running   0          2m
 
@@ -57,15 +57,15 @@ service/httpd   ClusterIP   172.30.13.23   <none>        8080/TCP   2m
 
 ## Enable Schedules associted with the application - Secondary Cluster
 ```
-$ oc get schedule snap-sched1
-$ oc patch schedule snap-sched1 --type=merge -p '{"spec":{"enabled":true}}'
+oc get schedule snap-sched1
+oc patch schedule snap-sched1 --type=merge -p '{"spec":{"enabled":true}}'
 ```
 
 
 ## Review the Application status
 The application will report as Partial protected as no snapshots or backups have been created.
 ```
-$ oc get application
+oc get application
 NAME     PROTECTION STATE   AGE
 andrew   Partial            55m
 ```
@@ -91,7 +91,7 @@ application.protect.trident.netapp.io/andrew   Protected          73m
 The data will be will be identical on the PVC's when the workloads were running on the Primary cluster. The shutdownsnapshot has ensured that the absolute latest data was caputured in the snapshot and backup. The delta will be zero.
 
 ```
-$ oc rsh httpd-69dbcd4db5-t8wws ls -la /nfs/
+oc rsh httpd-69dbcd4db5-t8wws ls -la /nfs/
 Defaulted container "httpd" out of: httpd, update (init)
 total 205620
 drwxrwxrwx. 2 root       root      4096 Dec 12 06:05 .

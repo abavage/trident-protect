@@ -7,8 +7,8 @@ For simplicity in the lab use your project name as the `application` name.
 
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc apply -f - <<EOF
+YOUR_PROJECT=andrew
+oc apply -f - <<EOF
 apiVersion: protect.trident.netapp.io/v1
 kind: Application
 metadata:
@@ -32,8 +32,8 @@ EOF
 The expected output is to have a `PROTECTION STATE` and None till a schedule has been created.
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc get application ${YOUR_PROJECT}
+YOUR_PROJECT=andrew
+oc get application ${YOUR_PROJECT}
 NAME         PROTECTION STATE   AGE
 andrew       None               10m
 ```

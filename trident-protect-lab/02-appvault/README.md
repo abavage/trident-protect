@@ -31,9 +31,9 @@ $ oc create secret generic -n trident-protect $YOUR_PROJECT-appvault-secret --fr
 Update `bucketName: <UPDATE_HERE>` with the supplied bucketName.
 
 ```
-$ YOUR_PROJECT=andrew
+YOUR_PROJECT=andrew
 
-$ oc apply -f - <<EOF
+oc apply -f - <<EOF
 apiVersion: protect.trident.netapp.io/v1
 kind: AppVault
 metadata:
@@ -67,8 +67,8 @@ EOF
 
 ### Get the status of the appVault
 ```
-$ YOUR_PROJECT=andrew
-$ oc get appvault ${YOUR_PROJECT}-appvault -n trident-protect 
+YOUR_PROJECT=andrew
+oc get appvault ${YOUR_PROJECT}-appvault -n trident-protect 
 
 ```
 
@@ -82,7 +82,7 @@ andrew-appvault   Available                     45s
 
 ### Review the s3 bucket
 ```
-$ aws s3 ls s3://<bucket-name>
+aws s3 ls s3://<bucket-name>
 2026-12-12 16:17:53         39 appVault.json
 2026-12-12 16:17:53        191 metadata-key.json
 ```

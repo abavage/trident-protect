@@ -9,26 +9,26 @@ Several items of information are required to populate the `amr`
 
 Get the appVault name - Primary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
-$ echo $APP_VAULT_NAME
+YOUR_PROJECT=andrew
+APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
+echo $APP_VAULT_NAME
 ```
 
 Get the application name - Primary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
-$ echo $APPLICATION_NAME
+YOUR_PROJECT=andrew
+APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
+echo $APPLICATION_NAME
 ```
 
 Get the application UID - Primary Cluster
 ```
-$ YOUR_PROJECT=andrew
-$ APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
-$ APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
+YOUR_PROJECT=andrew
+APPLICATION_NAME=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.name}')
+APPLICATION_UID=$(oc get application "${YOUR_PROJECT}" -o jsonpath='{.metadata.uid}')
 
-$ echo $APPLICATION_NAME
-$ echo $APPLICATION_UID
+echo $APPLICATION_NAME
+echo $APPLICATION_UID
 ```
 
 ## Create the `amr`on the Secondary Cluster
@@ -41,8 +41,8 @@ The `amr` will:
 
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc apply -f - <<EOF
+YOUR_PROJECT=andrew
+oc apply -f - <<EOF
 apiVersion: protect.trident.netapp.io/v1
 kind: AppMirrorRelationship
 metadata:
@@ -72,7 +72,7 @@ EOF
 The `amr` will transition though the Establishing and Established as the data is transfered between the Primary -> Secondary disk arrays.
 
 ```
-$ oc get amr ${YOUR_PROJECT} -n ${YOUR_PROJECT} -w
+oc get amr ${YOUR_PROJECT} -n ${YOUR_PROJECT} -w
 NAME         DESIREDSTATE   STATE          ERROR   AGE
 andrew       Established                           2s
 andrew       Established    Establishing           5s
@@ -86,8 +86,8 @@ andrew       Established    Established            1m12s
 The expected output is to have a `PROTECTION STATE` of `Protected` as both the `schedule` and `amr` have been created and operational.
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc get application ${YOUR_PROJECT}
+YOUR_PROJECT=andrew
+oc get application ${YOUR_PROJECT}
 NAME         PROTECTION STATE        AGE
 andrew       Protected               10m
 ```
@@ -97,7 +97,7 @@ When snapmirror via the `amr` the source snapmirror snapshot can be viewed on th
 
 
 ```
-$ oc rsh httpd-69dbcd4db5-lnmkb ls -al /nfs/.snapshot/
+oc rsh httpd-69dbcd4db5-lnmkb ls -al /nfs/.snapshot/
 Defaulted container "httpd" out of: httpd, update (init)
 total 32
 drwxrwxrwx. 8 root root 4096 Dec 12 06:45 .
