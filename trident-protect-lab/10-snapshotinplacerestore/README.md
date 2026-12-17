@@ -48,7 +48,7 @@ custom-5fd2f-20261217034000   andrew   Delete           Completed           3m6s
 
 ## Locate the appArchivepath and appVault
 ```bash
-ARCHIVE_PATH=$(oc get snapshot custom-5fd2f-20261217034500 -o jsonpath='{.status.appArchivePath}' -n andrew)
+ARCHIVE_PATH=$(oc get snapshot custom-5fd2f-20261217033000 -o jsonpath='{.status.appArchivePath}' -n andrew)
 
 APP_VAULT_NAME=$(oc get appvault "${YOUR_PROJECT}-appvault" -n trident-protect -o jsonpath='{.metadata.name}')
 
