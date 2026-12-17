@@ -17,6 +17,94 @@ Restores to the original namespace/ Pulls all application data, including kubern
 * The flex volume is deleted in OnTap skipping the restore queue.
 
 
+## Warning
+`17/12/2026`
+
+IF, the SnapshotInplaceRestore fails for some reason check if any pods are running in trident-protect named similar to `resource-backup-*`. These pods need to be removed. It's also best to check with the storage team if any of the steps fail
+
+### Research
+looks like the operator version `Protect 26.10.0` or `Trident 26.10.2` has a feature regression. 
+When a SnapshotInplaceRestore is created and compelete the flex clone stays in the recovery queue in OnTap for 12 hours.
+
+The main issue in this scenario.
+
+* Primary creates a SnapshotInplaceRestore
+* Promote secondary, enable schedule, delete `amr`
+* Resync Secondary -> Primary by creating `amr` on Primary
+* The `amr` on the Primary stays `Establishing` as it wants to remove all the local snaps
+
+```bash
+oc get schedule
+NAME          ENABLED   GRANULARITY   STATE   ERROR   AGE
+snap-sched1   false     Custom                        3h5m
+
+oc get amr
+NAME     DESIRED STATE   STATE          ERROR   AGE
+andrew   Established     Establishing           23m
+
+oc get amr andrew -o yaml | yq .status.conditions
+- lastTransitionTime: "2026-12-17T07:32:39Z"
+  message: Waiting for Snapshots to be deleted
+  reason: Establishing
+  status: "False"
+  type: Established
+
+oc get snapshot
+NAME                          APP      RECLAIM POLICY   STATE       ERROR   AGE
+custom-207d4-20261217060500   andrew   Delete           Completed           111m
+```
+
+* With the busy snap (flex vol) in the recovery queue thre `amr` will never sync -- for 12 hours when its purged.
+
+
+```bash
+SVM2::> volume snapshot show  -volume dr_dr_fsxn_iscsi_andrew_iscsi_94fc7 -fields snapshot,busy,owners
+vserver volume                              snapshot                                      busy owners
+------- ----------------------------------- --------------------------------------------- ---- --------------
+SVM2    dr_dr_fsxn_iscsi_andrew_iscsi_94fc7 snapshot-92df8fad-43a1-449b-98cf-dd2e7e6a10a6 true "volume clone"
+SVM2    dr_dr_fsxn_iscsi_andrew_iscsi_94fc7 snapshot-ebb0eb5c-2a8e-4d73-9ae4-06338c0f1950 false
+                                                                                               -
+SVM2    dr_dr_fsxn_iscsi_andrew_iscsi_94fc7 snapmirror.6841a6c1-f9a3-11f1-8b68-c76bcfcdcb0e_2162798947.2026-12-17_073300
+                                                                                          false
+                                                                                               -
+SVM2    dr_dr_fsxn_iscsi_andrew_iscsi_94fc7 snapmirror.6841a6c1-f9a3-11f1-8b68-c76bcfcdcb0e_2162798947.2026-12-17_073309
+                                                                                          true snapmirror
+4 entries were displayed.
+
+SVM2::>
+SVM2::>
+SVM2::> volume snapshot show  -volume dr_dr_fsxn_nfs_andrew_nfs_61f6d -fields snapshot,busy,owners
+vserver volume                          snapshot                                      busy owners
+------- ------------------------------- --------------------------------------------- ---- --------------
+SVM2    dr_dr_fsxn_nfs_andrew_nfs_61f6d snapshot-9b62eaba-5cf4-4b25-bc4d-9aa22adfb1d1 true "volume clone"
+SVM2    dr_dr_fsxn_nfs_andrew_nfs_61f6d snapshot-d25f8506-8e1d-4d1b-8344-16fec63a64d8 false
+                                                                                           -
+SVM2    dr_dr_fsxn_nfs_andrew_nfs_61f6d snapmirror.6841a6c1-f9a3-11f1-8b68-c76bcfcdcb0e_2162798946.2026-12-17_073304
+                                                                                      false
+                                                                                           -
+SVM2    dr_dr_fsxn_nfs_andrew_nfs_61f6d snapmirror.6841a6c1-f9a3-11f1-8b68-c76bcfcdcb0e_2162798946.2026-12-17_073309
+                                                                                      true snapmirror
+4 entries were displayed.
+
+```
+
+```bash
+SVM2::> set -privilege advanced
+SVM2::*> volume recovery-queue show
+Vserver   Volume      Deletion Request Time     Retention Hours
+--------- ----------- ------------------------  ---------------
+SVM2      dr_dr_fsxn_iscsi_andrew_iscsi_49f0c_1033
+                      Wed Dec 16 23:55:28 2026               12
+SVM2      dr_dr_fsxn_nfs_andrew_nfs_bf45b_1034
+                      Wed Dec 16 23:55:29 2026               12
+2 entries were displayed.
+
+```
+
+
+### Solution ???
+In previous testing found that trident 24.x left flex volumes in the recovery queue. Need to test with the previous trident version 26.10.1 or 26.6.2. 
+
 
 ## Delete data from the pod PVC
 
