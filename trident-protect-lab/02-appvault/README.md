@@ -20,10 +20,10 @@ The `bucketName` will also be provided with all the initial config items.
 `KOPIA_PASSWORD` is any random sting used as an encryption key and is used to authenticate with and encrypt the Kopia data mover repository stored in your AppVault object storage bucket.
 
 ```
-$ YOUR_PROJECT=andrew
-$ oc create secret generic -n trident-protect $YOUR_PROJECT-aws-s3-keys --from-literal=accessKeyID=<aws_access_key_id> --from-literal=secretAccessKey=<aws_secret_access_key>
+YOUR_PROJECT=andrew
+oc create secret generic -n trident-protect $YOUR_PROJECT-aws-s3-keys --from-literal=accessKeyID=<aws_access_key_id> --from-literal=secretAccessKey=<aws_secret_access_key>
 
-$ oc create secret generic -n trident-protect $YOUR_PROJECT-appvault-secret --from-literal=KOPIA_PASSWORD=918631d81bb94296
+oc create secret generic -n trident-protect $YOUR_PROJECT-appvault-secret --from-literal=KOPIA_PASSWORD=918631d81bb94296
 ```
 
 ### Create the appVault
