@@ -1,0 +1,13 @@
+# applied directly over the top of everything in the namespace
+# deletes everytihng
+# disables all schedules
+# re applies all config
+# re enables schedules
+apiVersion: protect.trident.netapp.io/v1
+kind: BackupInplaceRestore
+metadata:
+  name: backup-in-place-restore-1
+  namespace: ${YOUR_PROJECT}
+spec:
+  appArchivePath: ${ARCHIVE_PATH}
+  appVaultRef: ${APP_VAULT_NAME}
