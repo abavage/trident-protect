@@ -71,7 +71,7 @@ NAME                                                                       STATE
 backupinplacerestore.protect.trident.netapp.io/backup-in-place-restore-1   Running           25s
 
 NAME                       READY   STATUS    RESTARTS   AGE
-pod/one-79bf7457c6-k5vq4   1/1     Running   0          168m
+pod/httpd-79bf7457c6-k5vq4   1/1     Running   0          168m
 
 NAME                                             ENABLED   GRANULARITY   STATE   ERROR   AGE
 schedule.protect.trident.netapp.io/snap-sched1   false     Custom                        81m
@@ -103,7 +103,7 @@ NAME                                                                       STATE
 backupinplacerestore.protect.trident.netapp.io/backup-in-place-restore-1   Completed           3m44s
 
 NAME                       READY   STATUS    RESTARTS   AGE
-pod/one-79bf7457c6-zgf8m   1/1     Running   0          56s
+pod/httpd-79bf7457c6-zgf8m   1/1     Running   0          56s
 
 NAME                                             ENABLED   GRANULARITY   STATE   ERROR   AGE
 schedule.protect.trident.netapp.io/snap-sched1   true      Custom                        84m
