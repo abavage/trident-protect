@@ -20,10 +20,7 @@ Restores to the original namespace/ Pulls all application data, including kubern
 ## Warning
 `17/12/2026`
 
-IF, the SnapshotInplaceRestore fails for some reason check if any pods are running in trident-protect named similar to `resource-backup-*`. These pods need to be removed. It's also best to check with the storage team if any of the steps fail
-
-### Research
-looks like the operator version `Protect 26.10.0` or `Trident 26.10.2` has a feature regression. 
+Looks like the operator version `Protect 26.10.0` or `Trident 26.10.2` has a feature regression. 
 When a SnapshotInplaceRestore is created and compelete the flex clone stays in the recovery queue in OnTap for 12 hours.
 
 The main issue in this scenario.
