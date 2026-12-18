@@ -102,6 +102,9 @@ SVM2      dr_dr_fsxn_nfs_andrew_nfs_bf45b_1034
 ### Solution ???
 In previous testing found that trident 24.x left flex volumes in the recovery queue. Need to test with the previous trident version 26.10.1 or 26.6.2. 
 
+Bug Created for this issue.
+https://github.com/NetApp/trident/issues/1216
+
 
 ## Delete data from the pod PVC
 
